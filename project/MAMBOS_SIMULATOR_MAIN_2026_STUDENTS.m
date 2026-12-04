@@ -5,10 +5,9 @@
 
 clear all
 close all
-
+clc
 
 %% I. Simulation Parameters: [DO NOT MODIFY]
-
 % global Ts m g Kv
 
 Ts = 0.01 ;     % [s] Sample time 
@@ -50,14 +49,35 @@ A_yaw = sysd_yaw.den ;       % A{1} den of drone pitch/roll model
 
 
 % Dynamic model of angles : Question 2.3 ----------------------------------
-AngleMax=0.25;
-Ac_angle=[1];
-tau1_angles=complex(0.1, 0.2);
-tau2_angles=complex(0.1, -0.2);
-Bc_angle=conv([tau1_angles 1], [tau2_angles 1]);
+zeta_angles  = 0.7 ;      % [-]
+tr_angles    = 0.11 ;     % [s]  measured rise time 10-90 %
+delay_angles = 0.11 ;     % [s]  measured pure delay (for zeta = 0.7)
+angle_max    = 0.25 ;     % [rad]
 
+wn_angles = 2.13 / tr_angles ;     % valid for zeta = 0.7  (~19.3 rad/s)
+Ac_angles = [1] ;
+Bc_angles = [1/wn_angles^2  2*zeta_angles/wn_angles  1] ;
 
+sysc_angles = tf(Ac_angles, Bc_angles) ;
+sysd_angles = c2d(sysc_angles, Ts) ;
+B_angles = sysd_angles.num ;
+A_angles = sysd_angles.den ;
+% Check (Q2.3): compare with Fig. 4
+%step(0.5*sysc_angles) ; grid on ;
 
+function R = rotation_matrix_from_RPY(phi, theta, psi)
+% Rotation matrix from body frame B to Earth frame E,
+% Tait-Bryan ZYX:  R = Rz(psi)*Ry(theta)*Rx(phi)
+cph = cos(phi);   sph = sin(phi);
+cth = cos(theta); sth = sin(theta);
+cps = cos(psi);   sps = sin(psi);
+
+R = [ cps*cth,  cps*sth*sph - sps*cph,  cps*sth*cph + sps*sph ;
+    sps*cth,  sps*sth*sph + cps*cph,  sps*sth*cph - cps*sph ;
+    -sth,      cth*sph,                cth*cph               ] ;
+end
 
 %% II. Position and Speed control
-% [TO DO]
+T_hover = m*g/0.92;
+
+
