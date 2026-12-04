@@ -80,4 +80,31 @@ end
 %% II. Position and Speed control
 T_hover = m*g/0.92;
 
+%% ---- Question 4.4: state-space model, X = [xi ; nu] ----------------
+A_pos = [zeros(3) eye(3) ; zeros(3) zeros(3)] ;
+B_pos = [zeros(3) ; eye(3)] ;
+sysd_pos = c2d(ss(A_pos, B_pos, eye(6), zeros(6,3)), Ts, 'zoh') ;
+Ad_pos = sysd_pos.A ;      % = [I Ts*I ; 0 I]
+Bd_pos = sysd_pos.B ;      % = [Ts^2/2*I ; Ts*I]
+
+%% ---- Question 4.5: LQR without integral (for comparison) ------------
+q_pos = 0.7 ;    % position error weight
+q_vel = 1.2 ;    % speed error weight
+r_acc = 1 ;      % acceleration weight
+K_lqr_noint = dlqr(Ad_pos, Bd_pos, blkdiag(q_pos*eye(3), q_vel*eye(3)), r_acc*eye(3)) ;
+
+%% ---- Question 6: LQR with integral action ---------------------------
+q_int = 0.05 ;   % integral weight (small)
+A_int = [A_pos zeros(6,3) ; eye(3) zeros(3) zeros(3)] ;
+B_int = [B_pos ; zeros(3)] ;
+sysd_int = c2d(ss(A_int, B_int, eye(9), zeros(9,3)), Ts, 'zoh') ;
+Q_lqr = blkdiag(q_pos*eye(3), q_vel*eye(3), q_int*eye(3)) ;
+[K_lqr, ~, poles_cl] = dlqr(sysd_int.A, sysd_int.B, Q_lqr, r_acc*eye(3)) ;
+
+%% ---- Parameters for the Position Control blocks ---------------------
+pos_err_max = 0.5 ;     % [m]   horizontal position error saturation
+v_int_max   = 0.05 ;    % [m/s] integrate only when almost still
+K_thrust    = 0.92 ;    % static gain of the thrust model
+CTRL_PARAMETERS = [Ts m g pos_err_max v_int_max K_thrust angle_max] ;
+
 
