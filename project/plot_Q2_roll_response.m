@@ -1,6 +1,6 @@
 % Run in the directory containing the edited SLX and original main script.
-MAMBOS_SIMULATOR_MAIN_2026_STUDENTS;
-mdl = 'MAMBO_SIMULATOR_2026_STUDENTS_R2024B';
+MAMBO_SIMULATOR_MAIN_2026_STUDENTS;
+mdl = 'MAMBO_SIMULATOR_2026_STUDENTS_Q2';
 load_system(mdl);
 % Ensure simulation only, not hardware control.
 set_param([mdl '/Subsystem'], 'run_type', 'Simulator');

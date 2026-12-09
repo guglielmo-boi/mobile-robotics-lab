@@ -2,9 +2,9 @@
 % Run from the folder containing this script, MAMBO_SIMULATOR_Q3.slx,
 % and the supplied MAMBOS_SIMULATOR_MAIN_2026_STUDENTS.m.
 % The supplied main script initializes the model parameters (and clears the workspace).
-MAMBOS_SIMULATOR_MAIN_2026_STUDENTS;
+MAMBO_SIMULATOR_MAIN_2026_STUDENTS;
 
-mdl = 'MAMBO_SIMULATOR_Q3';
+mdl = 'MAMBO_SIMULATOR_2026_STUDENTS_Q3';
 load_system(mdl);
 
 % Force simulation only, bypass ground reaction, and use no external disturbance.
