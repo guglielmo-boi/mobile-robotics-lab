@@ -100,7 +100,10 @@ B_int = [B_pos ; zeros(3)] ;
 sysd_int = c2d(ss(A_int, B_int, eye(9), zeros(9,3)), Ts, 'zoh') ;
 Q_lqr = blkdiag(q_pos*eye(3), q_vel*eye(3), q_int*eye(3)) ;
 [K_lqr, ~, poles_cl] = dlqr(sysd_int.A, sysd_int.B, Q_lqr, r_acc*eye(3)) ;
-
+K_state = K_lqr(:,1:6) ;           % LQR gain        (3x6)
+S_pos   = [eye(3) zeros(3)] ;      % Position error  (3x6): prende x,y,z dall'errore
+Ki      = K_lqr(:,7:9) ;           % Integral gain   (3x3)
+K_thrust = 0.92 ;
 %% ---- Parameters for the Position Control blocks ---------------------
 pos_err_max = 0.5 ;     % [m]   horizontal position error saturation
 v_int_max   = 0.05 ;    % [m/s] integrate only when almost still
